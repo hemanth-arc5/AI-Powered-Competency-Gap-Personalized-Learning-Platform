@@ -1,0 +1,58 @@
+resource_id,skill_id,title,url,level,type,duration,topic
+R001,FE_HTML,HTML Tutorial - W3Schools,https://www.w3schools.com/html/,Beginner,Website,2 hours,HTML
+R002,FE_HTML,HTML Learning Area - MDN,https://developer.mozilla.org/en-US/docs/Learn/HTML,Beginner,Documentation,3 hours,HTML
+R003,FE_CSS,CSS Tutorial - W3Schools,https://www.w3schools.com/css/,Beginner,Website,3 hours,CSS
+R004,FE_CSS,Learn CSS - MDN,https://developer.mozilla.org/en-US/docs/Learn/CSS,Beginner,Documentation,4 hours,CSS
+R005,FE_JS,JavaScript Guide - MDN,https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide,Beginner,Documentation,5 hours,JavaScript
+R006,FE_JS,JavaScript Tutorial - W3Schools,https://www.w3schools.com/js/,Beginner,Website,4 hours,JavaScript
+R007,FE_GIT,About Git - GitHub Docs,https://docs.github.com/en/get-started/using-git/about-git,Beginner,Documentation,2 hours,Git
+R008,FE_GIT,Git Documentation,https://git-scm.com/doc,Beginner,Documentation,3 hours,Git
+R009,FE_RESP,Responsive Web Design Basics - web.dev,https://web.dev/articles/responsive-web-design-basics,Intermediate,Article,2 hours,Responsive Design
+R010,FE_RESP,Responsive Design - MDN,https://developer.mozilla.org/en-US/docs/Learn/CSS/CSS_layout/Responsive_Design,Intermediate,Documentation,3 hours,Responsive Design
+R011,DA_EXCEL,Excel Help & Training - Microsoft Support,https://support.microsoft.com/excel,Beginner,Documentation,3 hours,Excel
+R012,DA_SQL,SQL Tutorial - W3Schools,https://www.w3schools.com/sql/,Beginner,Website,3 hours,SQL
+R013,DA_STATS,Statistics and Probability - Khan Academy,https://www.khanacademy.org/math/statistics-probability,Beginner,Course,4 hours,Statistics
+R014,DA_VIZ,Data Visualization - Tableau Learning,https://www.tableau.com/learn,Beginner,Learning resources,3 hours,Data Visualization
+R015,DA_PANDAS,pandas Getting Started,https://pandas.pydata.org/docs/getting_started/intro_tutorials/,Beginner,Documentation,4 hours,Pandas
+R016,DA_CLEAN,pandas Data Cleaning Guide,https://pandas.pydata.org/docs/user_guide/missing_data.html,Beginner,Documentation,2 hours,Data Cleaning
+R017,DA_VIZ,Microsoft Learn - Data Analytics,https://learn.microsoft.com/en-us/training/powerplatform/power-bi,Beginner,Course,8 hours,Microsoft Power BI
+R018,DA_CLEAN,Microsoft Learn - Prepare Data,https://learn.microsoft.com/en-us/training/paths/prepare-data-power-bi,Intermediate,Course,3.5 hours,Power BI Data Preparation
+R019,DA_SQL,PostgreSQL Tutorial,https://www.postgresqltutorial.com/,Beginner,Tutorial,6 hours,SQL
+R020,DA_PANDAS,Python Documentation,https://docs.python.org/3/,Beginner,Documentation,6 hours,Python
+R021,DA_PANDAS,Pandas Documentation,https://pandas.pydata.org/docs/,Beginner,Documentation,4 hours,Pandas
+R022,BACKE_01,Node.js Official Learning,https://nodejs.org/en/learn,Beginner,Tutorial,5 hours,Node.js
+R023,BACKE_01,Express.js Documentation,https://expressjs.com/,Beginner,Documentation,3 hours,Express.js
+R024,BACKE_02,PostgreSQL Tutorial,https://www.postgresqltutorial.com/,Beginner,Tutorial,6 hours,PostgreSQL
+R025,BACKE_02,MongoDB University,https://learn.mongodb.com/,Beginner,Course,6 hours,MongoDB
+R026,BACKE_01,MDN HTTP Documentation,https://developer.mozilla.org/en-US/docs/Web/HTTP,Intermediate,Documentation,4 hours,REST APIs
+R027,FULLS_01,MDN Web Development,https://developer.mozilla.org/en-US/docs/Learn_web_development,Beginner,Documentation,10 hours,"HTML, CSS and JavaScript"
+R028,FULLS_01,React Official Tutorial,https://react.dev/learn/tutorial-tic-tac-toe,Beginner,Tutorial,3 hours,React.js
+R029,FULLS_02,Node.js Learning,https://nodejs.org/en/learn,Beginner,Tutorial,5 hours,Node.js
+R030,FULLS_02,Express.js Guide,https://expressjs.com/en/guide/routing.html,Intermediate,Guide,3 hours,Express.js
+R031,FULLS_03,GitHub Skills,https://skills.github.com/,Beginner,Course,4 hours,Git and GitHub
+R032,DEVOP_02,Docker Learning,https://docs.docker.com/get-started/,Beginner,Tutorial,3 hours,Docker
+R033,DEVOP_02,Kubernetes Basics,https://kubernetes.io/docs/tutorials/kubernetes-basics/,Intermediate,Tutorial,4 hours,Kubernetes
+R034,DEVOP_01,GitHub Actions Documentation,https://docs.github.com/en/actions,Intermediate,Documentation,4 hours,GitHub Actions
+R035,DEVOP_03,HashiCorp Terraform Tutorials,https://developer.hashicorp.com/terraform/tutorials,Intermediate,Tutorial,6 hours,Terraform
+R036,DEVOP_01,Linux Foundation Training,https://training.linuxfoundation.org/,Beginner,Course,Self-paced,Linux
+R037,UIUXD_02,Figma Design Principles,https://www.figma.com/resource-library/ui-design-principles/,Beginner,Article,2 hours,Figma UI/UX
+R038,UIUXD_01,Figma UX Design Guide,https://www.figma.com/resource-library/what-is-ux-design/,Beginner,Article,2 hours,UX Fundamentals
+R039,UIUXD_01,Google UX Design Course,https://www.coursera.org/professional-certificates/google-ux-design,Beginner,Course,Self-paced,Google UX Design
+R040,UIUXD_03,W3C WCAG Guidelines,https://www.w3.org/WAI/standards-guidelines/wcag/,Intermediate,Documentation,4 hours,Accessibility
+R041,UIUXD_02,Google Material Design,https://m3.material.io/,Beginner,Documentation,3 hours,Material Design
+R042,MACHI_01,Google Machine Learning Crash Course,https://developers.google.com/machine-learning/crash-course,Beginner,Course,15 hours,Google ML Crash Course
+R043,MACHI_02,Scikit-learn Documentation,https://scikit-learn.org/stable/user_guide.html,Intermediate,Documentation,6 hours,Scikit-learn
+R044,MACHI_01,TensorFlow Tutorials,https://www.tensorflow.org/tutorials,Intermediate,Tutorial,6 hours,TensorFlow
+R045,MACHI_01,PyTorch Tutorials,https://pytorch.org/tutorials/,Intermediate,Tutorial,6 hours,PyTorch
+R046,MACHI_01,Kaggle Learn,https://www.kaggle.com/learn,Beginner,Course,8 hours,Kaggle
+R047,CLOUD_03,AWS Well-Architected Framework,https://aws.amazon.com/architecture/well-architected/,Intermediate,Documentation,5 hours,AWS Architecture
+R048,CLOUD_01,Azure Fundamentals,https://learn.microsoft.com/en-us/credentials/certifications/azure-fundamentals/,Beginner,Course,10 hours,Microsoft Azure
+R049,CLOUD_01,Google Cloud Training,https://cloud.google.com/learn/training,Beginner,Course,10 hours,Google Cloud
+R050,CLOUD_03,Cloud Architect Learning Path,https://www.skills.google/paths/12,Advanced,Course,Self-paced,Google Cloud Architect
+R051,CLOUD_03,Terraform Tutorials,https://developer.hashicorp.com/terraform/tutorials,Intermediate,Tutorial,6 hours,Terraform
+R052,CYBER_01,Cyber Security 101,https://tryhackme.com/r/path/outline/cybersecurity101,Beginner,Course,45 hours,TryHackMe
+R053,CYBER_02,OWASP Top 10 (2025),https://owasp.org/Top10/2025/0x00_2025-Introduction/,Intermediate,Documentation,3 hours,OWASP
+R054,CYBER_03,Security Operations Analyst Learning Path,https://learn.microsoft.com/en-us/credentials/certifications/security-operations-analyst/,Intermediate,Course,Self-paced,Microsoft Security
+R055,CYBER_01,Cisco Networking Academy,https://www.netacad.com/,Beginner,Course,Self-paced,Cisco Networking
+R056,CYBER_01,NIST Cybersecurity Framework,https://www.nist.gov/cyberframework,Intermediate,Documentation,3 hours,NIST
+R057,FE_REACT,React Official Tutorial,https://react.dev/learn/tutorial-tic-tac-toe,Beginner,Tutorial,3 hours,React.js
