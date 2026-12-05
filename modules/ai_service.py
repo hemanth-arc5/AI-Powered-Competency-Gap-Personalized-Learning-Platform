@@ -4,11 +4,9 @@ Public functions (agreed contract with Member 1):
     generate_learning_plan(target_role, hours_per_week, skill_scores, resources, prerequisites=None)
     generate_practice_questions(skill_name, difficulty="medium", n=5, target_role="")
 
-Both return: {"ok": bool, "data": dict | None, "error": str | None, "source": "ai" | "fallback"}
+Both return: {"ok": bool, "data": dict | None, "error": str | None,
+              "source": "ai" | "fallback" | None, "prompt": str | None}
 They never raise. The app stays usable if AI fails.
-
-skill_scores: list of {"skill_id","skill_name","current","target","gap","priority"}
-resources:    list of {"resource_id","skill_id","title","url","level","type","duration"}  (duration in minutes)
 """
 import json
 import os
@@ -27,51 +25,67 @@ class AIError(Exception):
     pass
 
 
-def get_api_key():
-    key = os.getenv("GEMINI_API_KEY")
-    if key:
-        return key
-    try:
-        import streamlit as st
-        return st.secrets.get("GEMINI_API_KEY")
-    except Exception:
-        return None
+def get_api_keys():
+    """Reads GEMINI_API_KEYS (comma-separated) or a single GEMINI_API_KEY."""
+    raw = os.getenv("GEMINI_API_KEYS") or os.getenv("GEMINI_API_KEY") or ""
+    if not raw:
+        try:
+            import streamlit as st
+            raw = str(st.secrets.get("GEMINI_API_KEYS") or st.secrets.get("GEMINI_API_KEY") or "")
+        except Exception:
+            raw = ""
+    return [k.strip() for k in raw.split(",") if k.strip()]
 
 
-def _parse_json(text):
-    text = re.sub(r"^```(?:json)?|```$", "", text.strip(), flags=re.M).strip()
-    return json.loads(text)
+def _friendly_error(msg):
+    """Returns (message, switch_key). switch_key=True means try the next key."""
+    low = msg.lower()
+    if "location is not supported" in low:
+        return ("AI is blocked for this server/network location. Run the app locally or deploy in another region.", False)
+    if "429" in msg or "quota" in low or "resource_exhausted" in low:
+        return ("AI quota reached on this key.", True)
+    if "401" in msg or "403" in msg or "api key" in low:
+        return ("AI key rejected. Check GEMINI_API_KEYS.", True)
+    return (None, False)
 
 
-def _call_llm(prompt, retries=2):
-    key = get_api_key()
-    if not key:
-        raise AIError("AI key not found. Set GEMINI_API_KEY.")
+def _call_llm(prompt, retries=1):
+    keys = get_api_keys()
+    if not keys:
+        raise AIError("AI key not found. Set GEMINI_API_KEYS or GEMINI_API_KEY.")
     try:
         from google import genai
         from google.genai import types
     except ImportError:
         raise AIError("Package missing. Run: pip install google-genai")
 
-    client = genai.Client(api_key=key, http_options=types.HttpOptions(timeout=TIMEOUT_MS))
-    config = types.GenerateContentConfig(response_mime_type="application/json")
+    config = types.GenerateContentConfig(response_mime_type="application/json", temperature=0.3)
     last = "Unknown AI error."
-    for attempt in range(retries + 1):
-        try:
-            resp = client.models.generate_content(model=MODEL, contents=prompt, config=config)
-            return _parse_json(resp.text)
-        except json.JSONDecodeError:
-            last = "Model returned invalid JSON."
-        except Exception as e:
-            msg = str(e)
-            if "429" in msg or "quota" in msg.lower():
-                raise AIError("AI quota reached. Try again later.")
-            if "401" in msg or "403" in msg or "API key" in msg:
-                raise AIError("AI key rejected. Check GEMINI_API_KEY.")
-            last = f"AI request failed: {msg[:120]}"
-        time.sleep(1.5 * (attempt + 1))
-    raise AIError(last)
+    for key in keys:
+        client = genai.Client(api_key=key, http_options=types.HttpOptions(timeout=TIMEOUT_MS))
+        switch = False
+        for attempt in range(retries + 1):
+            try:
+                resp = client.models.generate_content(model=MODEL, contents=prompt, config=config)
+                return _parse_json(resp.text)
+            except json.JSONDecodeError:
+                last = "Model returned invalid JSON."
+            except Exception as e:
+                msg = str(e)
+                friendly, switch = _friendly_error(msg)
+                if friendly and not switch:
+                    raise AIError(friendly)  # location block: other keys will fail too
+                if friendly:
+                    last = friendly
+                    break  # quota/bad key: go to the next key
+                last = f"AI request failed: {msg[:120]}"
+            time.sleep(1.5 * (attempt + 1))
+    raise AIError(last if len(keys) == 1 else f"{last} (tried {len(keys)} keys)")
 
+
+def _parse_json(text):
+    text = re.sub(r"^```(?:json)?|```$", "", (text or "").strip(), flags=re.M).strip()
+    return json.loads(text)
 
 # ---------- validation ----------
 
@@ -88,15 +102,11 @@ def validate_plan(plan, resources, hours_per_week):
             raise AIError(f"Week missing fields: {sorted(missing)}")
         if w["resource_id"] is not None and w["resource_id"] not in valid_ids:
             w["resource_id"] = None  # drop invented resource
-        
-        # --- REPLACE THE OLD 2 LINES WITH THIS ---
         est = w["estimated_minutes"]
         if not isinstance(est, (int, float)) or est <= 0 or est > max_minutes * 3:
             raise AIError("Week exceeds available study time.")
         if est > max_minutes:
             w["estimated_minutes"] = int(hours_per_week * 60)
-        # -----------------------------------------
-
     plan.setdefault("disclaimer", "Recommendations are guidance. Verify resource links.")
     return plan
 
@@ -143,33 +153,29 @@ def fallback_plan(target_role, hours_per_week, skill_scores, resources):
 
 def generate_learning_plan(target_role, hours_per_week, skill_scores, resources, prerequisites=None):
     if not skill_scores:
-        return {"ok": False, "data": None, "error": "No scores provided.", "source": None}
+        return {"ok": False, "data": None, "error": "No scores provided.", "source": None, "prompt": None}
 
-    active_gaps = [s for s in skill_scores if s.get("gap", 0) > 0]
-    if not active_gaps:
+    if not [s for s in skill_scores if s.get("gap", 0) > 0]:
         return {
             "ok": True,
-            "data": {
-                "summary": f"Congratulations! You already meet all target competencies for {target_role}.",
-                "weeks": [],
-                "disclaimer": "Recommendations are guidance. Verify resource links."
-            },
-            "error": None,
-            "source": "ai"
+            "data": {"summary": f"You already meet all target competencies for {target_role}.",
+                     "weeks": [],
+                     "disclaimer": "Recommendations are guidance. Verify resource links."},
+            "error": None, "source": "ai", "prompt": None,
         }
-    
+
+    prompt = plan_prompt(target_role, hours_per_week, skill_scores, resources, prerequisites)
     try:
-        prompt = plan_prompt(target_role, hours_per_week, skill_scores, resources, prerequisites)
         plan = validate_plan(_call_llm(prompt), resources, hours_per_week)
-        return {"ok": True, "data": plan, "error": None, "source": "ai"}
+        return {"ok": True, "data": plan, "error": None, "source": "ai", "prompt": prompt}
     except AIError as e:
         return {"ok": True, "data": fallback_plan(target_role, hours_per_week, skill_scores, resources),
-                "error": str(e), "source": "fallback"}
+                "error": str(e), "source": "fallback", "prompt": prompt}
 
 
 def generate_practice_questions(skill_name, difficulty="medium", n=5, target_role=""):
     try:
         data = validate_questions(_call_llm(quiz_prompt(skill_name, difficulty, n, target_role)), n)
-        return {"ok": True, "data": data, "error": None, "source": "ai"}
+        return {"ok": True, "data": data, "error": None, "source": "ai", "prompt": None}
     except AIError as e:
-        return {"ok": False, "data": None, "error": str(e), "source": None}
+        return {"ok": False, "data": None, "error": str(e), "source": None, "prompt": None}
