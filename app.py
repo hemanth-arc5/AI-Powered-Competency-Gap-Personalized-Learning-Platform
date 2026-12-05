@@ -236,6 +236,9 @@ elif page=="Learning Plan":
                             resource=next((r for r in RESOURCES.to_dict("records") if r["resource_id"]==rid),None)
                             if resource: st.markdown(f"[{resource['title']}]({resource['url']})")
                 st.caption(data.get("disclaimer","Verify resources and AI recommendations."))
+                if result.get("prompt"):
+                    with st.expander("Show prompt sent to AI (verified scores only)"):
+                        st.code(result["prompt"], language="text")
         rec=recommend_resources(pd.DataFrame(report["rows"]),RESOURCES,
             {c["skill_id"]:c["prerequisites"] for c in get_role_competencies(COMPETENCIES,st.session_state.role)})
         st.subheader("Curated resources for your gaps")

@@ -14,8 +14,8 @@ GOOD_PLAN = {"summary": "x", "weeks": [{"week": 1, "skill_id": "js", "topic": "J
 
 
 def test_missing_key_uses_fallback(monkeypatch):
-    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
-    monkeypatch.setattr(ai, "get_api_key", lambda: None)
+    monkeypatch.delenv("GEMINI_API_KEYS", raising=False)
+    monkeypatch.setattr(ai, "get_api_keys", lambda: [])
     r = ai.generate_learning_plan("Frontend Developer", 5, SCORES, RES)
     assert r["ok"] and r["source"] == "fallback" and r["error"]
 
