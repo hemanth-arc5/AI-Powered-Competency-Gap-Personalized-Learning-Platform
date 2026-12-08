@@ -96,17 +96,23 @@ def validate_plan(plan, resources, hours_per_week):
         raise AIError("Plan has no weeks.")
     valid_ids = {r["resource_id"] for r in resources}
     max_minutes = hours_per_week * 60 * 1.1
-    for w in plan["weeks"]:
-        missing = PLAN_KEYS - set(w)
-        if missing:
-            raise AIError(f"Week missing fields: {sorted(missing)}")
+    for i, w in enumerate(plan["weeks"], 1):
+        if not isinstance(w, dict):
+            raise AIError("Week entry is not an object.")
+        if not w.get("topic"):
+            raise AIError("Week missing topic.")
+        w.setdefault("week", i)
+        w.setdefault("skill_id", "")
+        w.setdefault("objective", f"Improve {w['topic']}.")
+        w["activity"] = w.get("activity") or f"Study the recommended resource and practise {w['topic']}."
+        w.setdefault("checkpoint", f"Take a short {w['topic']} quiz.")
+        w.setdefault("resource_id", None)
         if w["resource_id"] is not None and w["resource_id"] not in valid_ids:
-            w["resource_id"] = None  # drop invented resource
-        est = w["estimated_minutes"]
-        if not isinstance(est, (int, float)) or est <= 0 or est > max_minutes * 3:
-            raise AIError("Week exceeds available study time.")
-        if est > max_minutes:
-            w["estimated_minutes"] = int(hours_per_week * 60)
+            w["resource_id"] = None  
+        est = w.get("estimated_minutes")
+        if not isinstance(est, (int, float)) or est <= 0:
+            est = int(hours_per_week * 60)
+        w["estimated_minutes"] = int(min(est, max_minutes))
     plan.setdefault("disclaimer", "Recommendations are guidance. Verify resource links.")
     return plan
 
